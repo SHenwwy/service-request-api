@@ -205,4 +205,9 @@ All required features are implemented.
 
 An AI coding assistant was used throughout this project. It compared the design options, wrote the code, tests and documentation, ran the checks, and reviewed the result.
 
-The requirements, the overall design and the testing rules were given to it in a written specification. Its plan, including the decisions listed above, was approved before any code was written.
+The requirements, the overall design and the testing rules were given to it in a written specification. Two decisions from that specification shaped the project most:
+
+- **The database has the final say.** A partial unique index guarantees one active request per provider, and Redis or in-memory locks were ruled out.
+- **The tests must be shown to fail.** Each safeguard had to be removed once to prove that a test notices.
+
+The assistant's plan was reviewed and approved before any code was written. That review also settled two changes to the original design: Vitest instead of Jest, and no separate check for an active request, because the index already decides.
