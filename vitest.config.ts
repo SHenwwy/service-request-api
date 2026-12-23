@@ -17,6 +17,7 @@ export default defineConfig({
       JWT_TTL_SECONDS: '900',
       // High enough to stay out of the way. The rate limit has its own test.
       LOGIN_RATE_LIMIT_PER_MINUTE: '1000',
+      LOG_LEVEL: 'silent',
     },
     coverage: {
       include: ['src/**/*.ts'],

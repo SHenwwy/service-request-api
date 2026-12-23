@@ -40,6 +40,9 @@ export class Env {
   @IsInt()
   @Min(1)
   readonly LOGIN_RATE_LIMIT_PER_MINUTE: number = 10;
+
+  @IsIn(['debug', 'info', 'warn', 'error', 'silent'])
+  readonly LOG_LEVEL: 'debug' | 'info' | 'warn' | 'error' | 'silent' = 'info';
 }
 
 export function validateEnv(source: NodeJS.ProcessEnv): Env {

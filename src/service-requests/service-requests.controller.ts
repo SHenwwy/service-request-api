@@ -1,7 +1,9 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { Roles } from '../auth/roles.decorator.js';
+import { ApiErrors } from '../common/errors/api-errors.decorator.js';
 import { UserRole } from '../users/user.entity.js';
 import { CreateServiceRequestDto } from './dto/create-service-request.dto.js';
 import { ListServiceRequestsQuery } from './dto/list-service-requests.query.js';
@@ -9,12 +11,15 @@ import { ServiceRequestDto, ServiceRequestPageDto } from './dto/service-request.
 import { RequestIdParam } from './request-id.param.js';
 import { ServiceRequestsService } from './service-requests.service.js';
 
+@ApiBearerAuth()
+@ApiErrors(HttpStatus.BAD_REQUEST, HttpStatus.UNAUTHORIZED)
 @Controller('requests')
 export class ServiceRequestsController {
   constructor(private readonly requests: ServiceRequestsService) {}
 
   @Post()
   @Roles(UserRole.Customer)
+  @ApiErrors(HttpStatus.FORBIDDEN)
   async create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: CreateServiceRequestDto,
@@ -37,6 +42,7 @@ export class ServiceRequestsController {
   }
 
   @Get(':id')
+  @ApiErrors(HttpStatus.NOT_FOUND)
   async findOne(
     @CurrentUser() user: AuthenticatedUser,
     @RequestIdParam() id: string,
@@ -47,6 +53,7 @@ export class ServiceRequestsController {
   @Post(':id/accept')
   @Roles(UserRole.Provider)
   @HttpCode(HttpStatus.OK)
+  @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async accept(
     @CurrentUser() user: AuthenticatedUser,
     @RequestIdParam() id: string,
@@ -57,6 +64,7 @@ export class ServiceRequestsController {
   @Post(':id/complete')
   @Roles(UserRole.Provider)
   @HttpCode(HttpStatus.OK)
+  @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async complete(
     @CurrentUser() user: AuthenticatedUser,
     @RequestIdParam() id: string,
@@ -67,6 +75,7 @@ export class ServiceRequestsController {
   @Post(':id/cancel')
   @Roles(UserRole.Customer)
   @HttpCode(HttpStatus.OK)
+  @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async cancel(
     @CurrentUser() user: AuthenticatedUser,
     @RequestIdParam() id: string,

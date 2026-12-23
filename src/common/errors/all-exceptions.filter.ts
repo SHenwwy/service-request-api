@@ -24,7 +24,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const failure = describe(exception);
 
     if (failure.statusCode >= 500) {
-      this.logger.error({ err: exception, requestId: request.id }, 'Request failed');
+      this.logger.error({ err: exception }, 'Request failed');
     }
 
     const body: ErrorResponseDto = {
