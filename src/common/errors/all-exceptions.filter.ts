@@ -50,17 +50,9 @@ function describe(exception: unknown): Failure {
   if (exception instanceof HttpException) {
     return fromStatus(exception.getStatus(), exception.message);
   }
-  // The body parser runs before Nest and throws its own error type.
-  if (isPayloadTooLarge(exception)) {
-    return fromStatus(HttpStatus.PAYLOAD_TOO_LARGE, 'Request body is too large');
-  }
   return fromStatus(HttpStatus.INTERNAL_SERVER_ERROR, 'An unexpected error occurred');
 }
 
 function fromStatus(statusCode: number, message: string): Failure {
   return { statusCode, code: HttpStatus[statusCode] ?? 'HTTP_ERROR', message };
-}
-
-function isPayloadTooLarge(exception: unknown): boolean {
-  return exception instanceof Error && 'type' in exception && exception.type === 'entity.too.large';
 }

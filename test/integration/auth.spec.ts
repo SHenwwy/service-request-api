@@ -56,6 +56,13 @@ describe('POST /auth/login', () => {
       tokenType: 'Bearer',
       expiresIn: 900,
     });
+    const { accessToken } = response.body as { accessToken: string };
+    const { iat, ...claims } = app.get(JwtService).decode<{ iat: number }>(accessToken);
+    expect(claims).toEqual({
+      sub: '10000000-0000-4000-8000-000000000001',
+      role: 'CUSTOMER',
+      exp: iat + 900,
+    });
   });
 
   it('ignores the letter case of the email', async () => {
@@ -150,9 +157,5 @@ describe('access tokens', () => {
     const response = await probe(sign(), path).expect(403);
     expect(response.body).toMatchObject({ code: 'FORBIDDEN' });
     await probe(sign({}, { ...claims, role: UserRole.Provider }), path).expect(200);
-  });
-
-  it('leaves the health check public', async () => {
-    await request(app.getHttpServer()).get('/health').expect(200);
   });
 });

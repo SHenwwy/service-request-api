@@ -43,6 +43,10 @@ describe('POST /requests', () => {
       customer_id: customer,
       provider_id: null,
       status: 'PENDING',
+      pickup_latitude: pickup.latitude,
+      pickup_longitude: pickup.longitude,
+      destination_latitude: destination.latitude,
+      destination_longitude: destination.longitude,
     });
   });
 
@@ -109,5 +113,6 @@ describe('POST /requests', () => {
         '{"pickup":{"latitude":1e999,"longitude":0},"destination":{"latitude":0,"longitude":0}}',
       );
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 });

@@ -39,16 +39,16 @@ npm start
 
 The application checks these at startup and stops with a clear message if one is wrong.
 
-| Variable                      | Default       | Purpose                                                            |
-| ----------------------------- | ------------- | ------------------------------------------------------------------ |
-| `DATABASE_URL`                | required      | PostgreSQL connection string                                       |
-| `JWT_SECRET`                  | required      | At least 32 characters. The example value is refused in production |
-| `NODE_ENV`                    | `development` | `production` turns off Swagger and seeding                         |
-| `PORT`                        | `3000`        | HTTP port                                                          |
-| `DB_POOL_MAX`                 | `10`          | Maximum database connections                                       |
-| `JWT_TTL_SECONDS`             | `900`         | Access token lifetime                                              |
-| `LOGIN_RATE_LIMIT_PER_MINUTE` | `10`          | Login attempts per client address                                  |
-| `LOG_LEVEL`                   | `info`        | `debug`, `info`, `warn`, `error` or `silent`                       |
+| Variable                      | Default                                          | Purpose                                                            |
+| ----------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `DATABASE_URL`                | required                                         | PostgreSQL connection string                                       |
+| `JWT_SECRET`                  | required                                         | At least 32 characters. The example value is refused in production |
+| `NODE_ENV`                    | `development` (`production` in the Docker image) | `production` turns off Swagger and seeding                         |
+| `PORT`                        | `3000`                                           | HTTP port                                                          |
+| `DB_POOL_MAX`                 | `10`                                             | Maximum database connections                                       |
+| `JWT_TTL_SECONDS`             | `900`                                            | Access token lifetime                                              |
+| `LOGIN_RATE_LIMIT_PER_MINUTE` | `10`                                             | Login attempts per client address                                  |
+| `LOG_LEVEL`                   | `info`                                           | `debug`, `info`, `warn`, `error` or `silent`                       |
 
 ### Test accounts
 
@@ -189,6 +189,7 @@ All required features are implemented.
 
 - The database does not enforce the order of status changes. Raw SQL could reopen a completed request. The API cannot, because every status update names the status it starts from.
 - The database does not check that `customer_id` belongs to a customer. The API takes it from the token.
+- Nothing limits how many requests a customer creates.
 - Access tokens cannot be revoked. They expire after 15 minutes.
 - The login limit is counted in memory, per process and client address. Behind a proxy, `trust proxy` must be configured first.
 - Pages use an offset, so a row can move between pages if requests are created while someone is paging.

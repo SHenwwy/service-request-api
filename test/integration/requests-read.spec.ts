@@ -87,6 +87,13 @@ describe('GET /requests', () => {
     }
 
     expect(pages).toEqual(everything);
+    expect(pages).toEqual(pages.toSorted().reverse());
+  });
+
+  it('returns 20 requests by default and 100 at most', async () => {
+    const byDefault = await asCustomer(app, customer).get('/requests').expect(200);
+    expect(byDefault.body).toMatchObject({ limit: 20, offset: 0 });
+    await asCustomer(app, customer).get('/requests?limit=100').expect(200);
   });
 
   it.each([

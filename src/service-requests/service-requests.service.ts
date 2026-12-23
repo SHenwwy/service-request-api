@@ -152,7 +152,7 @@ export class ServiceRequestsService {
     return request;
   }
 
-  /** The only place that decides who may see a request. Every read goes through it. */
+  /** Who may see a request when listing, reading, completing or cancelling. */
   private visibleTo({ id: userId, role }: AuthenticatedUser): SelectQueryBuilder<ServiceRequest> {
     const query = this.requests.createQueryBuilder('request');
     switch (role) {

@@ -49,10 +49,13 @@ it('runs the whole flow: create, accept, complete, then accept the next one', as
 
 it('moves the modified timestamp', async () => {
   const id = await insertRequest(db, customer);
+  await db.query(`UPDATE service_requests SET updated_at = now() - interval '1 hour'`);
+  const before = await findRequest(db, id);
   await accept(provider, id).expect(200);
 
-  const { created_at, updated_at } = await findRequest(db, id);
-  expect(updated_at.getTime()).toBeGreaterThan(created_at.getTime());
+  const after = await findRequest(db, id);
+  expect(after.updated_at.getTime()).toBeGreaterThan(before.updated_at.getTime());
+  expect(after.created_at).toEqual(before.created_at);
 });
 
 it('refuses an unavailable provider', async () => {
@@ -97,7 +100,8 @@ it('answers a repeated accept with the same result and changes nothing', async (
 
 it('does not treat a finished job as a repeated accept', async () => {
   const id = await insertRequest(db, customer, { status: 'COMPLETED', provider_id: provider });
-  await accept(provider, id).expect(409);
+  const response = await accept(provider, id).expect(409);
+  expect(response.body).toMatchObject({ code: 'REQUEST_NOT_PENDING' });
 });
 
 it('answers 404 for a request that does not exist', async () => {

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { DataSourceOptions } from 'typeorm';
 import type { Env } from '../config/env.js';
 import { Provider } from '../providers/provider.entity.js';
@@ -12,6 +13,12 @@ export function dataSourceOptions(env: Env): DataSourceOptions {
     type: 'postgres',
     url: env.DATABASE_URL,
     poolSize: env.DB_POOL_MAX,
+    // Without a limit, connecting to a database that does not answer hangs instead of failing.
+    connectTimeoutMS: 5_000,
+    // TypeORM drops these errors while its own logging is off.
+    poolErrorHandler: (error: Error) => {
+      new Logger('PostgreSQL').error({ err: error }, 'Idle connection failed');
+    },
     // Listed explicitly rather than by glob, so src (tests) and dist (runtime) behave the same.
     entities: [User, Provider, ServiceRequest],
     migrations: [CreateUsersAndProviders1797985000000, CreateServiceRequests1797985100000],

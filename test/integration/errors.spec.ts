@@ -84,6 +84,24 @@ describe('error responses share one shape', () => {
     expect(response.body).toMatchObject({ statusCode: 413, code: 'PAYLOAD_TOO_LARGE' });
   });
 
+  it('rejects an oversized form body too', async () => {
+    await http()
+      .post('/probe')
+      .type('form')
+      .send({ padding: 'x'.repeat(20_000) })
+      .expect(413);
+  });
+
+  it.each([400, 4_900])('survives JSON nested %i levels deep', async (depth) => {
+    const response = await http()
+      .post('/auth/login')
+      .type('json')
+      .send(`{"email":${'['.repeat(depth)}${']'.repeat(depth)}}`);
+
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.status).toBeLessThan(500);
+  });
+
   it('hides the cause of an unexpected failure', async () => {
     const response = await http().get('/probe/sql-error').expect(500);
 

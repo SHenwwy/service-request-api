@@ -10,7 +10,12 @@ export function httpLogOptions(level: Env['LOG_LEVEL']): Options {
     genReqId: (request) => (request as RequestWithId).id,
     // Headers are left out altogether, which keeps access tokens and cookies out of the logs.
     serializers: {
-      req: ({ id, method, url }: SerializedRequest) => ({ id, method, url }),
+      req: ({ id, method, url, remoteAddress }: SerializedRequest) => ({
+        id,
+        method,
+        url,
+        remoteAddress,
+      }),
       res: ({ statusCode }: SerializedResponse) => ({ statusCode }),
     },
     // A second net for objects logged elsewhere. TypeORM attaches query parameters to its errors.
