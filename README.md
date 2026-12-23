@@ -171,7 +171,7 @@ stateDiagram-v2
 
 The tests use Vitest because NestJS 12 is published as ES modules only, which Jest supports only behind an experimental Node.js flag.
 
-Redis, WebSockets and geolocation are left out on purpose. PostgreSQL already provides the locking, so Redis would add a second system that can disagree with it. The brief asks for neither live updates nor matching by distance.
+Of the optional enhancements, this project includes Docker with Compose, Swagger and structured logging. Redis, WebSockets and geolocation are left out on purpose. PostgreSQL already provides the locking, and nothing here is slow enough to need a cache. Live updates and matching by distance would add code and failure cases without making assignment any safer.
 
 ## Assumptions and limitations
 
