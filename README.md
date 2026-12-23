@@ -203,7 +203,7 @@ All required features are implemented.
 
 ## Use of AI tools
 
-An AI coding assistant was used throughout this project. It compared the design options, wrote the code, tests and documentation, ran the checks, and reviewed the result.
+Claude Code, an AI coding assistant, was used throughout this project. It compared the design options, wrote the code, tests and documentation, ran the checks, and reviewed the result.
 
 The requirements, the overall design and the testing rules were given to it in a written specification. Two decisions from that specification shaped the project most:
 
