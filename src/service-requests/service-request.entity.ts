@@ -13,6 +13,9 @@ export enum RequestStatus {
   Cancelled = 'CANCELLED',
 }
 
+/** Partial unique index on provider_id where status is ACCEPTED. Created by the migration. */
+export const ONE_ACTIVE_REQUEST_PER_PROVIDER = 'uq_service_requests_one_active_per_provider';
+
 @Entity('service_requests')
 export class ServiceRequest {
   @PrimaryGeneratedColumn('uuid')

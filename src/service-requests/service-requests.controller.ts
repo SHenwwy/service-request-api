@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { Roles } from '../auth/roles.decorator.js';
@@ -42,5 +42,35 @@ export class ServiceRequestsController {
     @RequestIdParam() id: string,
   ): Promise<ServiceRequestDto> {
     return ServiceRequestDto.from(await this.requests.findVisible(user, id));
+  }
+
+  @Post(':id/accept')
+  @Roles(UserRole.Provider)
+  @HttpCode(HttpStatus.OK)
+  async accept(
+    @CurrentUser() user: AuthenticatedUser,
+    @RequestIdParam() id: string,
+  ): Promise<ServiceRequestDto> {
+    return ServiceRequestDto.from(await this.requests.accept(user.id, id));
+  }
+
+  @Post(':id/complete')
+  @Roles(UserRole.Provider)
+  @HttpCode(HttpStatus.OK)
+  async complete(
+    @CurrentUser() user: AuthenticatedUser,
+    @RequestIdParam() id: string,
+  ): Promise<ServiceRequestDto> {
+    return ServiceRequestDto.from(await this.requests.complete(user, id));
+  }
+
+  @Post(':id/cancel')
+  @Roles(UserRole.Customer)
+  @HttpCode(HttpStatus.OK)
+  async cancel(
+    @CurrentUser() user: AuthenticatedUser,
+    @RequestIdParam() id: string,
+  ): Promise<ServiceRequestDto> {
+    return ServiceRequestDto.from(await this.requests.cancel(user, id));
   }
 }

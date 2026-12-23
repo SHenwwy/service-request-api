@@ -22,7 +22,8 @@
     "migration:run": "typeorm migration:run -d dist/database/data-source.js",
     "migration:revert": "typeorm migration:revert -d dist/database/data-source.js",
     "seed": "node dist/database/run-seed.js",
-    "db:setup": "npm run build && npm run migration:run && npm run seed"
+    "db:setup": "npm run build && npm run migration:run && npm run seed",
+    "test:concurrency": "vitest run test/integration/concurrency.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.6",
