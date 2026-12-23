@@ -136,11 +136,10 @@ sequenceDiagram
     B->>DB: UPDATE request WHERE status = PENDING
     Note over B,DB: B waits for A's row lock
     A->>DB: COMMIT
-    DB-->>A: 200 Accepted
+    DB-->>A: Committed, the API answers 200
     Note over B,DB: WHERE is checked again: status is ACCEPTED
     DB-->>B: 0 rows updated
-    B->>DB: ROLLBACK
-    DB-->>B: 409 REQUEST_NOT_PENDING
+    B->>DB: ROLLBACK, the API answers 409
 ```
 
 The [concurrency suite](test/integration/concurrency.spec.ts) tests this in two ways: many parallel HTTP calls over many rounds, and exact interleavings forced with held locks, which do not depend on timing. To confirm that the tests can fail, the status condition, the unique index and the provider lock were each removed in turn. Each removal made tests fail.
