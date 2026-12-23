@@ -1,5 +1,10 @@
 import type { DataSourceOptions } from 'typeorm';
 import type { Env } from '../config/env.js';
+import { Provider } from '../providers/provider.entity.js';
+import { ServiceRequest } from '../service-requests/service-request.entity.js';
+import { User } from '../users/user.entity.js';
+import { CreateUsersAndProviders1797985000000 } from './migrations/1797985000000-create-users-and-providers.js';
+import { CreateServiceRequests1797985100000 } from './migrations/1797985100000-create-service-requests.js';
 
 /** Shared by the application, the migration CLI and the seed, so they cannot drift apart. */
 export function dataSourceOptions(env: Env): DataSourceOptions {
@@ -7,6 +12,10 @@ export function dataSourceOptions(env: Env): DataSourceOptions {
     type: 'postgres',
     url: env.DATABASE_URL,
     poolSize: env.DB_POOL_MAX,
+    // Listed explicitly rather than by glob, so src (tests) and dist (runtime) behave the same.
+    entities: [User, Provider, ServiceRequest],
+    migrations: [CreateUsersAndProviders1797985000000, CreateServiceRequests1797985100000],
+    // The schema is owned by migrations. TypeORM must never change it on its own.
     synchronize: false,
   };
 }
