@@ -152,7 +152,7 @@ export class ServiceRequestsService {
     return request;
   }
 
-  /** Who may see a request when listing, reading, completing or cancelling. */
+  /** Scopes every list and read, including the read that follows complete and cancel. */
   private visibleTo({ id: userId, role }: AuthenticatedUser): SelectQueryBuilder<ServiceRequest> {
     const query = this.requests.createQueryBuilder('request');
     switch (role) {
@@ -162,8 +162,8 @@ export class ServiceRequestsService {
         return query.where(
           `(request.providerId = :userId OR (request.status = :pending AND EXISTS (
              SELECT 1 FROM providers
-             WHERE providers.user_id = :userId AND providers.availability = 'AVAILABLE')))`,
-          { userId, pending: RequestStatus.Pending },
+             WHERE providers.user_id = :userId AND providers.availability = :available)))`,
+          { userId, pending: RequestStatus.Pending, available: ProviderAvailability.Available },
         );
     }
   }

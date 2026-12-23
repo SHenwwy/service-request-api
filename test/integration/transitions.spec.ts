@@ -26,7 +26,7 @@ beforeEach(() => resetDatabase(db));
  * assigned provider completes, and an available provider with no other job accepts.
  */
 describe('transition matrix', () => {
-  it.each([
+  it.each<[string, 'accept' | 'complete' | 'cancel', number, string]>([
     ['PENDING', 'accept', 200, 'ACCEPTED'],
     ['PENDING', 'complete', 409, 'INVALID_STATUS_TRANSITION'],
     ['PENDING', 'cancel', 200, 'CANCELLED'],
@@ -56,13 +56,13 @@ describe('transition matrix', () => {
       cancel: asCustomer(app, customer),
     }[action];
 
-    const response = await actor?.post(`/requests/${id}/${action}`).expect(expectedStatus);
+    const response = await actor.post(`/requests/${id}/${action}`).expect(expectedStatus);
 
     if (expectedStatus === 200) {
-      expect(response?.body).toMatchObject({ id, status: outcome });
+      expect(response.body).toMatchObject({ id, status: outcome });
       expect((await findRequest(db, id)).status).toBe(outcome);
     } else {
-      expect(response?.body).toMatchObject({ code: outcome });
+      expect(response.body).toMatchObject({ code: outcome });
       expect(await findRequest(db, id)).toEqual(before);
     }
   });

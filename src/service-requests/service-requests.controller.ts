@@ -8,7 +8,7 @@ import { UserRole } from '../users/user.entity.js';
 import { CreateServiceRequestDto } from './dto/create-service-request.dto.js';
 import { ListServiceRequestsQuery } from './dto/list-service-requests.query.js';
 import { ServiceRequestDto, ServiceRequestPageDto } from './dto/service-request.dto.js';
-import { RequestIdParam } from './request-id.param.js';
+import { ServiceRequestIdParam } from './service-request-id.param.js';
 import { ServiceRequestsService } from './service-requests.service.js';
 
 @ApiBearerAuth()
@@ -45,7 +45,7 @@ export class ServiceRequestsController {
   @ApiErrors(HttpStatus.NOT_FOUND)
   async findOne(
     @CurrentUser() user: AuthenticatedUser,
-    @RequestIdParam() id: string,
+    @ServiceRequestIdParam() id: string,
   ): Promise<ServiceRequestDto> {
     return ServiceRequestDto.from(await this.requests.findVisible(user, id));
   }
@@ -56,7 +56,7 @@ export class ServiceRequestsController {
   @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async accept(
     @CurrentUser() user: AuthenticatedUser,
-    @RequestIdParam() id: string,
+    @ServiceRequestIdParam() id: string,
   ): Promise<ServiceRequestDto> {
     return ServiceRequestDto.from(await this.requests.accept(user.id, id));
   }
@@ -67,7 +67,7 @@ export class ServiceRequestsController {
   @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async complete(
     @CurrentUser() user: AuthenticatedUser,
-    @RequestIdParam() id: string,
+    @ServiceRequestIdParam() id: string,
   ): Promise<ServiceRequestDto> {
     return ServiceRequestDto.from(await this.requests.complete(user, id));
   }
@@ -78,7 +78,7 @@ export class ServiceRequestsController {
   @ApiErrors(HttpStatus.FORBIDDEN, HttpStatus.NOT_FOUND, HttpStatus.CONFLICT)
   async cancel(
     @CurrentUser() user: AuthenticatedUser,
-    @RequestIdParam() id: string,
+    @ServiceRequestIdParam() id: string,
   ): Promise<ServiceRequestDto> {
     return ServiceRequestDto.from(await this.requests.cancel(user, id));
   }
