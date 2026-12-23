@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      # Local-only credentials. The port is published on the loopback interface only.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: service_requests
+    ports:
+      # 5433 on the host, so an already installed PostgreSQL on 5432 is not in the way.
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the image's first-run init server listens on the Unix socket only.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d service_requests']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
