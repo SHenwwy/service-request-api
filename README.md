@@ -28,12 +28,12 @@ You need Node.js 22.13 or later (24.11 or later on the 24 line) and PostgreSQL. 
 
 ```bash
 npm ci
-npx shx cp .env.example .env
+cp .env.example .env
 npm run db:setup
 npm start
 ```
 
-`db:setup` builds the project, runs the migrations and seeds the accounts. It is safe to run again.
+In the Windows Command Prompt, use `copy` instead of `cp`. `db:setup` builds the project, runs the migrations and seeds the accounts. It is safe to run again.
 
 ### Environment variables
 

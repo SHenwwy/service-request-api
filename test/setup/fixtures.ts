@@ -34,7 +34,7 @@ export async function insertProvider(
   return id;
 }
 
-export interface RequestRow {
+interface RequestRow {
   id: string;
   customer_id: string;
   provider_id: string | null;
