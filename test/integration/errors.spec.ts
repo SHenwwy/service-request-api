@@ -4,6 +4,7 @@ import { IsInt } from 'class-validator';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Public } from '../../src/auth/public.decorator.js';
 import { createTestApp } from '../setup/test-app.js';
 
 class ProbeDto {
@@ -11,6 +12,7 @@ class ProbeDto {
   count!: number;
 }
 
+@Public()
 @Controller('probe')
 class ProbeController {
   constructor(private readonly db: DataSource) {}

@@ -6,6 +6,8 @@ x-app: &app
   environment:
     NODE_ENV: development
     DATABASE_URL: postgres://postgres:postgres@db:5432/service_requests
+    # Local-only value. The application refuses to start with it in production.
+    JWT_SECRET: local-development-secret-do-not-deploy
 
 services:
   api:

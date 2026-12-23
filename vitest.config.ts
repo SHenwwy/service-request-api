@@ -13,6 +13,10 @@ export default defineConfig({
         'postgres://postgres:postgres@localhost:5433/service_requests_test',
       // Large enough for the concurrency suite to hold real parallel transactions.
       DB_POOL_MAX: '30',
+      JWT_SECRET: 'test-only-secret-with-enough-characters',
+      JWT_TTL_SECONDS: '900',
+      // High enough to stay out of the way. The rate limit has its own test.
+      LOGIN_RATE_LIMIT_PER_MINUTE: '1000',
     },
     coverage: {
       include: ['src/**/*.ts'],
