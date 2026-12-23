@@ -10,7 +10,11 @@ export class Provider {
   @PrimaryColumn('uuid', { name: 'user_id' })
   userId!: string;
 
-  @Column('enum', { enum: ProviderAvailability, enumName: 'provider_availability' })
+  @Column('enum', {
+    enum: ProviderAvailability,
+    enumName: 'provider_availability',
+    default: ProviderAvailability.Unavailable,
+  })
   availability!: ProviderAvailability;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

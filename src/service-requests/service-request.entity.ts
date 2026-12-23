@@ -24,7 +24,11 @@ export class ServiceRequest {
   @Column('uuid', { name: 'provider_id', nullable: true })
   providerId!: string | null;
 
-  @Column('enum', { enum: RequestStatus, enumName: 'service_request_status' })
+  @Column('enum', {
+    enum: RequestStatus,
+    enumName: 'service_request_status',
+    default: RequestStatus.Pending,
+  })
   status!: RequestStatus;
 
   @Column('double precision', { name: 'pickup_latitude' })

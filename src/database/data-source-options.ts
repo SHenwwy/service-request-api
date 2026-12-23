@@ -17,5 +17,8 @@ export function dataSourceOptions(env: Env): DataSourceOptions {
     migrations: [CreateUsersAndProviders1797985000000, CreateServiceRequests1797985100000],
     // The schema is owned by migrations. TypeORM must never change it on its own.
     synchronize: false,
+    // By default TypeORM would also install uuid-ossp on connect. gen_random_uuid() is built in.
+    uuidExtension: 'pgcrypto',
+    installExtensions: false,
   };
 }
