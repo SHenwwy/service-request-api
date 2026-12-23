@@ -1,0 +1,120 @@
+# Run from top to bottom. The file can be run again, because it finishes what it starts.
+# Needs the seeded accounts. Written for the REST Client extension for VS Code.
+
+@host = http://localhost:3000
+@json = application/json
+
+### Log in as a customer
+# @name customer
+POST {{host}}/auth/login
+Content-Type: {{json}}
+
+{ "email": "customer1@example.com", "password": "Password123!" }
+
+### Log in as the first provider
+# @name provider1
+POST {{host}}/auth/login
+Content-Type: {{json}}
+
+{ "email": "provider1@example.com", "password": "Password123!" }
+
+### Log in as the second provider
+# @name provider2
+POST {{host}}/auth/login
+Content-Type: {{json}}
+
+{ "email": "provider2@example.com", "password": "Password123!" }
+
+### Log in as the provider who is unavailable
+# @name provider3
+POST {{host}}/auth/login
+Content-Type: {{json}}
+
+{ "email": "provider3@example.com", "password": "Password123!" }
+
+### 200: become available
+PATCH {{host}}/providers/me/availability
+Authorization: Bearer {{provider1.response.body.accessToken}}
+Content-Type: {{json}}
+
+{ "availability": "AVAILABLE" }
+
+### 201: create a request
+# @name first
+POST {{host}}/requests
+Authorization: Bearer {{customer.response.body.accessToken}}
+Content-Type: {{json}}
+
+{
+  "pickup": { "latitude": 30.0444, "longitude": 31.2357 },
+  "destination": { "latitude": 29.9792, "longitude": 31.1342 }
+}
+
+### 201: create a second request
+# @name second
+POST {{host}}/requests
+Authorization: Bearer {{customer.response.body.accessToken}}
+Content-Type: {{json}}
+
+{
+  "pickup": { "latitude": 30.0626, "longitude": 31.2497 },
+  "destination": { "latitude": 30.1219, "longitude": 31.4056 }
+}
+
+### 200: list pending requests as a provider
+GET {{host}}/requests?status=PENDING&limit=10
+Authorization: Bearer {{provider1.response.body.accessToken}}
+
+### 409 PROVIDER_UNAVAILABLE: accept while unavailable
+POST {{host}}/requests/{{first.response.body.id}}/accept
+Authorization: Bearer {{provider3.response.body.accessToken}}
+
+### 200: accept
+POST {{host}}/requests/{{first.response.body.id}}/accept
+Authorization: Bearer {{provider1.response.body.accessToken}}
+
+### 200: accept again, nothing changes
+POST {{host}}/requests/{{first.response.body.id}}/accept
+Authorization: Bearer {{provider1.response.body.accessToken}}
+
+### 409 REQUEST_NOT_PENDING: another provider is too late
+POST {{host}}/requests/{{first.response.body.id}}/accept
+Authorization: Bearer {{provider2.response.body.accessToken}}
+
+### 409 PROVIDER_HAS_ACTIVE_REQUEST: accept a second request
+POST {{host}}/requests/{{second.response.body.id}}/accept
+Authorization: Bearer {{provider1.response.body.accessToken}}
+
+### 404 REQUEST_NOT_FOUND: read another provider's job
+GET {{host}}/requests/{{first.response.body.id}}
+Authorization: Bearer {{provider2.response.body.accessToken}}
+
+### 409 INVALID_STATUS_TRANSITION: cancel after it was accepted
+POST {{host}}/requests/{{first.response.body.id}}/cancel
+Authorization: Bearer {{customer.response.body.accessToken}}
+
+### 403 FORBIDDEN: a customer cannot accept
+POST {{host}}/requests/{{second.response.body.id}}/accept
+Authorization: Bearer {{customer.response.body.accessToken}}
+
+### 200: complete
+POST {{host}}/requests/{{first.response.body.id}}/complete
+Authorization: Bearer {{provider1.response.body.accessToken}}
+
+### 200: cancel the second request
+POST {{host}}/requests/{{second.response.body.id}}/cancel
+Authorization: Bearer {{customer.response.body.accessToken}}
+
+### 400 VALIDATION_FAILED: coordinates out of range, and a field the client may not set
+POST {{host}}/requests
+Authorization: Bearer {{customer.response.body.accessToken}}
+Content-Type: {{json}}
+
+{
+  "pickup": { "latitude": 91, "longitude": 31.2357 },
+  "destination": { "latitude": "29.9", "longitude": 31.1342 },
+  "status": "ACCEPTED"
+}
+
+### 401: no token
+GET {{host}}/requests
