@@ -86,12 +86,13 @@ describe('parallel requests', () => {
     for (let round = 0; round < ROUNDS * 2; round++) {
       const provider = await insertProvider(db);
       const id = await insertRequest(db, customer);
-      const doAccept = async () => accept(provider, id);
-      const doCancel = async () => asCustomer(app, customer).post(`/requests/${id}/cancel`);
 
-      // Alternating who is sent first gives both sides a chance to win.
-      const calls = round % 2 === 0 ? [doAccept, doCancel] : [doCancel, doAccept];
-      const responses = await Promise.all(calls.map((call) => call()));
+      const responses = await Promise.all([
+        accept(provider, id),
+        // Accept needs more queries, so without a varying head start cancel would always win.
+        // The forced interleavings below prove both orders without relying on this.
+        sleep(round % 10).then(() => asCustomer(app, customer).post(`/requests/${id}/cancel`)),
+      ]);
 
       expect(statuses(responses)).toEqual([200, 409]);
       const winner = responses.find(({ status }) => status === 200);
@@ -167,6 +168,32 @@ describe('forced interleavings', () => {
 
     expect((await pending).status).toBe(200);
     expect((await findRequest(db, id)).provider_id).toBe(second);
+  });
+
+  it('makes a cancel wait, then lose, to the accept ahead of it', async () => {
+    const provider = await insertProvider(db);
+    const id = await insertRequest(db, customer);
+    await holdAssignment(provider, id);
+
+    const pending = start(asCustomer(app, customer).post(`/requests/${id}/cancel`));
+    await waitUntilBlocked();
+    await holder.commitTransaction();
+
+    expect((await pending).status).toBe(409);
+    expect(await findRequest(db, id)).toMatchObject({ status: 'ACCEPTED', provider_id: provider });
+  });
+
+  it('makes an accept wait, then lose, to the cancel ahead of it', async () => {
+    const provider = await insertProvider(db);
+    const id = await insertRequest(db, customer);
+    await holder.query(`UPDATE service_requests SET status = 'CANCELLED' WHERE id = $1`, [id]);
+
+    const pending = start(accept(provider, id));
+    await waitUntilBlocked();
+    await holder.commitTransaction();
+
+    expect((await pending).status).toBe(409);
+    expect(await findRequest(db, id)).toMatchObject({ status: 'CANCELLED', provider_id: null });
   });
 
   it('stops two raw connections from giving one provider two active requests', async () => {
